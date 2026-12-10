@@ -1,49 +1,41 @@
+# Time complexity: O(s + t)
+# Space complexity: O(s)
+
 class Solution:
     def minWindow(self, s: str, t: str) -> str:
-        if len(t) > len(s): return ""
+        if len(t) > len(s) or not t:
+            return ""
 
-        s_freq = [0] * 52
-        t_freq = [0] * 52
-        dictionary = {}
+        s_freq = [0] * 128
+        t_freq = [0] * 128
 
-        for index in range(26):
-            dictionary[chr(ord('a') + index)] = index
-            dictionary[chr(ord('A') + index)] = 26 + index
+        for ch in t:
+            t_freq[ord(ch)] += 1
 
-        for index in range(len(t)):
-            s_freq[dictionary[s[index]]] += 1
-            t_freq[dictionary[t[index]]] += 1
-
-        matches = 0
-        for index in range(52):
-            if s_freq[index] >= t_freq[index]:
-                matches += 1
+        matches = sum(1 for i in range(128) if t_freq[i] == 0)
 
         left = 0
-        right = len(t)
-        matching_substring = ''
-        length_substring = len(s) + 1
+        best_left = 0
+        best_len = len(s) + 1
 
-        while left < right:
-            if matches == 52:
-                if (right - left) < length_substring:
-                    length_substring = right - left
-                    matching_substring = s[left:right]
-                    if right - left == len(t): break
-                else:
-                    index = dictionary[s[left]]
-                    s_freq[index] -= 1
-                    if s_freq[index] == t_freq[index] - 1:
-                        matches -= 1
-                    left += 1
+        for right, ch in enumerate(s):
+            idx = ord(ch)
+            s_freq[idx] += 1
+            if s_freq[idx] == t_freq[idx]:
+                matches += 1
 
-            elif right < len(s):
-                index = dictionary[s[right]]
-                s_freq[index] += 1
-                if s_freq[index] == t_freq[index]:
-                    matches += 1
-                right += 1
+            while matches == 128:
+                window_len = right - left + 1
+                if window_len < best_len:
+                    best_len = window_len
+                    best_left = left
+                    if best_len == len(t):
+                        return s[best_left:best_left + best_len]
 
-            else: break
+                left_idx = ord(s[left])
+                s_freq[left_idx] -= 1
+                if s_freq[left_idx] == t_freq[left_idx] - 1:
+                    matches -= 1
+                left += 1
 
-        return matching_substring
+        return "" if best_len > len(s) else s[best_left:best_left + best_len]
