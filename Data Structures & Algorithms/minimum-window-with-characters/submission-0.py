@@ -29,8 +29,7 @@ class Solution:
                 if window_len < best_len:
                     best_len = window_len
                     best_left = left
-                    if best_len == len(t):
-                        return s[best_left:best_left + best_len]
+                    if best_len == len(t): break
 
                 left_idx = ord(s[left])
                 s_freq[left_idx] -= 1
